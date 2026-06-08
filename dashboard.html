@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#000;
+    color:white;
+}
+
+.navbar{
+    background:#111;
+    padding:20px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid #333;
+}
+
+.logo{
+    font-size:24px;
+    font-weight:bold;
+    color:#7c3aed;
+}
+
+.logout-btn{
+    background:#dc2626;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.logout-btn:hover{
+    background:#b91c1c;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:40px 20px;
+}
+
+.welcome{
+    background:#111;
+    border:1px solid #333;
+    border-radius:15px;
+    padding:30px;
+    margin-bottom:30px;
+}
+
+.welcome h1{
+    margin-bottom:10px;
+}
+
+.welcome p{
+    color:#999;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:#111;
+    border:1px solid #333;
+    border-radius:15px;
+    padding:25px;
+    text-align:center;
+}
+
+.card i{
+    font-size:40px;
+    color:#7c3aed;
+    margin-bottom:15px;
+}
+
+.card h3{
+    margin-bottom:10px;
+}
+
+.card p{
+    color:#999;
+}
+
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">My Dashboard</div>
+
+    <button class="logout-btn" onclick="logout()">
+        Logout
+    </button>
+</nav>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1 id="username">Welcome</h1>
+        <p>You have successfully logged into the system.</p>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <i class="fa-solid fa-user"></i>
+            <h3>Profile</h3>
+            <p>Manage your account information.</p>
+        </div>
+
+        <div class="card">
+            <i class="fa-solid fa-gear"></i>
+            <h3>Settings</h3>
+            <p>Configure your preferences.</p>
+        </div>
+
+        <div class="card">
+            <i class="fa-solid fa-chart-line"></i>
+            <h3>Reports</h3>
+            <p>View your activity reports.</p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// GANTI DENGAN DATA SUPABASE KAMU
+const supabaseUrl = "https://pzakvitulntoexozocsq.supabase.co";
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB6YWt2aXR1bG50b2V4b3pvY3NxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyNTMxNzAsImV4cCI6MjA5NTgyOTE3MH0.SH81RsV3UWzvQMGD-0GjMlaZsu8-ywELoS3o4bktZI0";
+
+const client = supabase.createClient(
+    supabaseUrl,
+    supabaseKey
+);
+
+async function checkUser(){
+
+    const {
+        data: { user }
+    } = await client.auth.getUser();
+
+    if(!user){
+        window.location.href = "index.html";
+        return;
+    }
+
+    document.getElementById("username").innerHTML =
+        "Welcome, " +
+        (user.user_metadata.fullname || user.email);
+}
+
+async function logout(){
+
+    await client.auth.signOut();
+
+    window.location.href = "index.html";
+}
+
+checkUser();
+
+</script>
+
+</body>
+</html>

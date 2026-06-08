@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#000;
+    color:#fff;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.container{
+    width:450px;
+}
+
+.card{
+    background:#111;
+    padding:35px;
+    border-radius:15px;
+    border:1px solid #333;
+    box-shadow:0 0 20px rgba(0,0,0,.4);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:10px;
+    font-size:36px;
+}
+
+.subtitle{
+    text-align:center;
+    color:#999;
+    margin-bottom:30px;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    margin-bottom:8px;
+    font-size:14px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    background:#1a1a1a;
+    border:1px solid #444;
+    border-radius:8px;
+    color:white;
+    outline:none;
+    transition:.3s;
+}
+
+input:focus{
+    border-color:#7c3aed;
+    box-shadow:0 0 10px rgba(124,58,237,.4);
+}
+
+.password-box{
+    position:relative;
+}
+
+.toggle{
+    position:absolute;
+    right:15px;
+    top:50%;
+    transform:translateY(-50%);
+    cursor:pointer;
+    color:#aaa;
+}
+
+.register-btn{
+    width:100%;
+    margin-top:25px;
+    padding:15px;
+    border:none;
+    border-radius:8px;
+    background:#7c3aed;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.register-btn:hover{
+    background:#6d28d9;
+}
+
+.links{
+    margin-top:20px;
+    text-align:center;
+    color:#999;
+}
+
+.links a{
+    color:#b388ff;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+.links a:hover{
+    text-decoration:underline;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Create Account</h1>
+
+        <p class="subtitle">
+            Create your account to continue
+        </p>
+
+        <label>Full Name</label>
+        <input
+            type="text"
+            id="fullname"
+            placeholder="Enter your full name">
+
+        <label>Email</label>
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email">
+
+        <label>Password</label>
+
+        <div class="password-box">
+            <input
+                type="password"
+                id="password"
+                placeholder="Create password">
+
+            <span class="toggle"
+            onclick="togglePassword('password')">
+                <i class="fa-solid fa-eye"></i>
+            </span>
+        </div>
+
+        <label>Confirm Password</label>
+
+        <div class="password-box">
+            <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Confirm password">
+
+            <span class="toggle"
+            onclick="togglePassword('confirmPassword')">
+                <i class="fa-solid fa-eye"></i>
+            </span>
+        </div>
+
+        <button
+            class="register-btn"
+            onclick="register()">
+            Create Account
+            <a href="index.html"></a>
+        </button>
+
+        <div class="links">
+            Already have an account?
+            <a href="index.html">Sign In</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// GANTI DENGAN DATA SUPABASE KAMU
+const supabaseUrl = "https://pzakvitulntoexozocsq.supabase.co";
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB6YWt2aXR1bG50b2V4b3pvY3NxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyNTMxNzAsImV4cCI6MjA5NTgyOTE3MH0.SH81RsV3UWzvQMGD-0GjMlaZsu8-ywELoS3o4bktZI0";
+
+const client = supabase.createClient(
+    supabaseUrl,
+    supabaseKey
+);
+
+function togglePassword(id){
+
+    const input = document.getElementById(id);
+
+    input.type =
+        input.type === "password"
+        ? "text"
+        : "password";
+}
+
+async function register(){
+
+    const fullname = document.getElementById("fullname").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if(!fullname || !email || !password){
+        alert("Semua field wajib diisi!");
+        return;
+    }
+
+    if(password !== confirmPassword){
+        alert("Password tidak sama!");
+        return;
+    }
+
+    try{
+
+        const { data, error } = await client.auth.signUp({
+            email: email,
+            password: password,
+            options:{
+                data:{
+                    fullname: fullname
+                }
+            }
+        });
+
+        if(error){
+            alert(error.message);
+            return;
+        }
+
+        if(data.user){
+
+            const { error: profileError } =
+            await client
+            .from("profiles")
+            .insert([
+                {
+                    id: data.user.id,
+                    fullname: fullname,
+                    email: email
+                }
+            ]);
+
+            if(profileError){
+                console.log(profileError);
+            }
+        }
+
+        alert("Registrasi berhasil!");
+
+        window.location.href = "index.html";
+
+    }catch(err){
+        console.log(err);
+        alert("Terjadi kesalahan!");
+    }
+}
+</script>
+
+</body>
+</html>
